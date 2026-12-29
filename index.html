@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Pháp luật đại cương HKI 2026 — 368 câu trắc nghiệm</title>
+  <meta name="description" content="Web ôn tập trắc nghiệm Pháp luật đại cương HKI 2026 gồm 368 câu hỏi chia 9 chương, có đáp án, gợi ý giải thích, thi thử tính giờ và mã đề chia sẻ cho bạn bè." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a4f5e'/%3E%3Ctext x='32' y='40' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='%23ffffff' text-anchor='middle'%3EPL%C4%90C%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="brandHomeBtn">
+        <span class="brand-mark">PLĐC</span>
+        <span class="brand-text">
+          <span class="brand-title">Pháp luật đại cương</span>
+          <span class="brand-sub">HKI 2026 • 368 câu • 9 chương</span>
+        </span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="Điều hướng chính">
+        <button type="button" class="nav-tab active" data-view="home">Ôn tập</button>
+        <button type="button" class="nav-tab" data-view="bank">Tra cứu 368 câu</button>
+        <button type="button" class="nav-tab" data-view="history">Bảng điểm</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="shareGuideBtn" title="Chia sẻ web cho bạn bè">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span class="hide-mobile">Chia sẻ</span>
+        </button>
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Đổi giao diện sáng/tối"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="hero-text">
+          <h1>Ôn tập Pháp luật đại cương</h1>
+          <p>368 câu trắc nghiệm có đáp án &amp; 61 gợi ý giải thích, bám sát đề cương HKI 2026. Tạo mã đề để cùng bạn bè thi thử và so điểm.</p>
+        </div>
+        <div class="student-pill">
+          <label for="studentNameInput">Tên bạn:</label>
+          <input id="studentNameInput" type="text" placeholder="Nhập tên để lưu điểm" maxlength="40" />
+        </div>
+      </div>
+
+      <div id="resumeBanner" class="resume-banner" style="display:none;">
+        <div class="resume-banner-text" id="resumeText"></div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="resumeBtn">Làm tiếp</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="discardSessionBtn">Hủy</button>
+        </div>
+      </div>
+
+      <div class="section-label">
+        <span>Chế độ nhanh</span>
+      </div>
+      <div class="presets-grid">
+        <button type="button" class="preset-card primary-preset" id="presetMock40">
+          <span class="preset-title">Thi thử 40 câu</span>
+          <span class="preset-desc">Ngẫu nhiên 9 chương • 45 phút • chấm khi nộp</span>
+        </button>
+        <button type="button" class="preset-card" id="presetFocus">
+          <span class="preset-title">Trọng tâm 2–8–9</span>
+          <span class="preset-desc">40 câu chiếm ~50% tỷ trọng đề gốc</span>
+        </button>
+        <button type="button" class="preset-card" id="presetStandard">
+          <span class="preset-title">Chỉ câu Tiêu chuẩn</span>
+          <span class="preset-desc">154 câu cốt lõi thuộc ma trận đề</span>
+        </button>
+        <button type="button" class="preset-card" id="presetWrong">
+          <span class="preset-title">
+            Ôn câu hay sai
+            <span class="count-badge" id="wrongCountBadge" style="display:none;">0</span>
+          </span>
+          <span class="preset-desc">Tự động lưu các câu bạn chọn nhầm</span>
+        </button>
+        <button type="button" class="preset-card" id="presetAll">
+          <span class="preset-title">Làm đủ 368 câu</span>
+          <span class="preset-desc">Theo thứ tự từ Chương 1 đến Chương 9</span>
+        </button>
+      </div>
+
+      <div class="home-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Chọn chương ôn tập</h2>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="link-btn" id="selectAllChBtn">Chọn tất cả</button>
+              <button type="button" class="link-btn" id="clearAllChBtn">Bỏ chọn</button>
+            </div>
+          </div>
+          <div class="chapter-list" id="chapterList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Tùy chỉnh đề thi</h2>
+            <span class="badge badge-primary" id="matchingCountHint">Kho khớp: 368 câu</span>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">Chế độ làm bài</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn active" data-mode="practice">Luyện tập</button>
+              <button type="button" class="seg-btn" data-mode="exam">Thi thử</button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">Loại câu hỏi</span>
+            <div class="segmented cols-3">
+              <button type="button" class="seg-btn active" data-tag="all">Tất cả</button>
+              <button type="button" class="seg-btn" data-tag="standard">Tiêu chuẩn</button>
+              <button type="button" class="seg-btn" data-tag="extra">Bổ sung</button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">Số lượng câu</span>
+            <div class="chips-row">
+              <button type="button" class="chip-btn" data-count="10">10</button>
+              <button type="button" class="chip-btn" data-count="20">20</button>
+              <button type="button" class="chip-btn active" data-count="40">40</button>
+              <button type="button" class="chip-btn" data-count="60">60</button>
+              <button type="button" class="chip-btn" data-count="0">Tất cả</button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <span class="config-label">Giới hạn thời gian</span>
+            <div class="chips-row">
+              <button type="button" class="chip-btn active" data-time="0">Không giới hạn</button>
+              <button type="button" class="chip-btn" data-time="15">15p</button>
+              <button type="button" class="chip-btn" data-time="30">30p</button>
+              <button type="button" class="chip-btn" data-time="45">45p</button>
+              <button type="button" class="chip-btn" data-time="60">60p</button>
+            </div>
+          </div>
+
+          <div class="config-group">
+            <div class="toggle-list">
+              <label class="toggle-row">
+                <span>Trộn ngẫu nhiên thứ tự câu</span>
+                <input type="checkbox" id="optShuffleQ" checked />
+              </label>
+              <label class="toggle-row">
+                <span>Trộn thứ tự đáp án A, B, C, D</span>
+                <input type="checkbox" id="optShuffleOpts" checked />
+              </label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="startCustomBtn">Bắt đầu làm bài (40 câu)</button>
+
+          <div class="code-box">
+            <label class="config-label" for="challengeCodeInput">Có mã đề từ bạn bè? Nhập vào đây:</label>
+            <div class="code-input-row">
+              <input id="challengeCodeInput" type="text" class="text-input mono" placeholder="VD: PLDC-ALL-40-A-SOE-K7M2" />
+              <button type="button" class="btn btn-secondary btn-sm" id="loadCodeBtn">Vào đề</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <span>Nguồn dữ liệu: Đề cương ôn tập Pháp luật đại cương HKI 2026 (368 câu hỏi, 9 chương).</span>
+        <span>Lưu ý: Đáp án mang tính tham khảo theo sách bài giảng PLĐC 2025.</span>
+      </div>
+    </section>
+
+    <!-- QUIZ VIEW -->
+    <section id="view-quiz" class="view">
+      <div class="quiz-shell">
+        <div class="quiz-header">
+          <div class="quiz-status-group">
+            <button type="button" class="btn btn-secondary btn-sm" id="exitQuizBtn">← Thoát</button>
+            <span class="badge" id="quizModeLabel"></span>
+            <button type="button" class="badge badge-primary mono" id="quizCodeBtn" style="border:none; cursor:pointer; display:none;" title="Nhấn để copy mã đề"></button>
+          </div>
+          <div class="quiz-status-group">
+            <span class="quiz-counter" id="quizCounter">Câu 1 / 40</span>
+            <span style="font-size:12.5px; color:var(--text-muted);" id="quizAnsweredInfo">Đã làm 0/40</span>
+            <span class="timer-pill" id="quizTimer">00:00</span>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="quizProgressFill" style="width:0%"></div>
+        </div>
+
+        <article class="question-card" id="questionCard"></article>
+
+        <div class="quiz-footer">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="togglePaletteBtn">Bảng câu hỏi</button>
+            <button type="button" class="btn btn-danger btn-sm" id="submitNowBtn">Nộp bài</button>
+          </div>
+          <div class="quiz-nav-btns">
+            <button type="button" class="btn btn-secondary" id="prevQBtn">← Trước</button>
+            <button type="button" class="btn btn-primary" id="nextQBtn">Câu tiếp →</button>
+          </div>
+        </div>
+
+        <div class="palette-card" id="paletteWrap" style="display:none;">
+          <div class="palette-legend">
+            <span><i class="legend-dot"></i>Chưa làm</span>
+            <span><i class="legend-dot" style="background:var(--primary-soft); border-color:var(--primary);"></i>Đã chọn</span>
+            <span><i class="legend-dot" style="background:var(--success-soft); border-color:var(--success-border);"></i>Đúng</span>
+            <span><i class="legend-dot" style="background:var(--error-soft); border-color:var(--error-border);"></i>Sai</span>
+            <span><i class="legend-dot" style="background:var(--accent); border-color:var(--accent); border-radius:99px;"></i>Đánh dấu</span>
+          </div>
+          <div class="palette-grid" id="paletteGrid"></div>
+        </div>
+
+        <div class="kbd-hint">
+          Phím tắt: <span class="kbd">A</span>–<span class="kbd">D</span> hoặc <span class="kbd">1</span>–<span class="kbd">4</span> chọn đáp án • <span class="kbd">←</span>/<span class="kbd">→</span> chuyển câu • <span class="kbd">F</span> đánh dấu • <span class="kbd">H</span> xem gợi ý
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="view-results" class="view">
+      <div class="result-hero" id="resultHero"></div>
+
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-header">
+          <h2 class="panel-title">Kết quả theo từng chương</h2>
+        </div>
+        <div class="breakdown-grid" id="breakdownGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Xem lại chi tiết đáp án</h2>
+          <div class="chips-row" id="reviewFilters"></div>
+        </div>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+    </section>
+
+    <!-- BANK VIEW -->
+    <section id="view-bank" class="view">
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <h2 class="panel-title">Ngân hàng 368 câu hỏi</h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="badge" id="bankCountLabel"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="toggleBankAnsBtn">Ẩn đáp án để tự nhẩm</button>
+          </div>
+        </div>
+        <div class="bank-controls">
+          <input type="text" class="text-input" id="bankSearchInput" placeholder="Tìm nhanh (không cần gõ dấu, VD: thua ke, tham nhung...)" />
+          <select class="select-input" id="bankChapterSelect"></select>
+          <select class="select-input" id="bankTagSelect">
+            <option value="all">Mọi loại câu</option>
+            <option value="standard">Chỉ [Tiêu chuẩn] (154)</option>
+            <option value="extra">Chỉ [Bổ sung] (214)</option>
+          </select>
+          <select class="select-input" id="bankScopeSelect">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="wrong">Câu từng làm sai</option>
+            <option value="bookmarked">Câu đã lưu (★)</option>
+          </select>
+        </div>
+      </div>
+      <div class="review-list" id="bankList"></div>
+      <div style="text-align:center; margin-top:16px;">
+        <button type="button" class="btn btn-secondary" id="bankLoadMoreBtn" style="display:none;">Xem thêm</button>
+      </div>
+    </section>
+
+    <!-- HISTORY / LEADERBOARD VIEW -->
+    <section id="view-history" class="view">
+      <div class="panel" style="margin-bottom:16px;">
+        <div class="panel-header">
+          <h2 class="panel-title">So điểm cùng bạn bè</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="exportCsvBtn">Xuất CSV</button>
+            <button type="button" class="btn btn-danger btn-sm" id="clearHistoryBtn">Xóa tất cả</button>
+          </div>
+        </div>
+        <p style="margin:0 0 10px; font-size:13.5px; color:var(--text-muted);">
+          Sau khi làm bài, nhấn <strong>"Sao chép kết quả gửi bạn bè"</strong>. Dán đoạn tin nhắn (có chứa dòng <code>PLDC-SCORE:...</code>) vào ô bên dưới để xếp hạng chung cả nhóm trên máy này.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" class="text-input mono" id="importScoreInput" placeholder="Dán tin nhắn hoặc mã PLDC-SCORE:... của bạn bè vào đây" />
+          <button type="button" class="btn btn-primary btn-sm" id="importScoreBtn">Thêm vào bảng</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div id="historyEmpty" class="empty-state">
+          <h3>Chưa có lượt làm bài nào</h3>
+          <p>Hoàn thành một đề ôn tập hoặc dán mã điểm của bạn bè để bắt đầu bảng xếp hạng.</p>
+        </div>
+        <div class="table-wrap" id="historyTableWrap" style="display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>Hạng</th>
+                <th>Tên</th>
+                <th>Điểm</th>
+                <th>Mã đề</th>
+                <th>Thời gian</th>
+                <th>Lúc</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SUBMIT CONFIRM MODAL -->
+  <div class="modal-backdrop" id="submitModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle">
+      <div class="modal-header">
+        <h3 id="submitModalTitle">Xác nhận nộp bài</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng">✕</button>
+      </div>
+      <p id="submitConfirmText" style="margin:0 0 18px; color:var(--text-muted); font-size:14px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-secondary" data-close-modal>Quay lại làm tiếp</button>
+        <button type="button" class="btn btn-primary" id="confirmSubmitBtn">Nộp bài ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARE GUIDE MODAL -->
+  <div class="modal-backdrop" id="shareModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <div class="modal-header">
+        <h3 id="shareModalTitle">Chia sẻ cho bạn bè làm bài</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng">✕</button>
+      </div>
+      <p style="margin:0 0 12px; font-size:13.5px; color:var(--text-muted);">
+        Gửi đường link bên dưới qua Zalo hoặc Messenger. Bạn bè bấm vào là làm bài ngay trên điện thoại hoặc máy tính — không cần cài đặt hay đăng nhập.
+      </p>
+      <label class="config-label" for="shareLiveLink">Link web công khai (kèm mã đề giống hệt nhau):</label>
+      <div class="code-input-row" style="margin-bottom:12px;">
+        <input id="shareLiveLink" type="text" class="text-input mono" readonly />
+        <button type="button" class="btn btn-primary btn-sm" id="copyLiveLinkBtn">Copy link</button>
+      </div>
+      <label class="config-label" for="shareSampleCode">Hoặc chỉ gửi mã đề:</label>
+      <div class="code-input-row">
+        <input id="shareSampleCode" type="text" class="text-input mono" readonly />
+        <button type="button" class="btn btn-secondary btn-sm" id="copyShareCodeBtn">Copy mã</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
