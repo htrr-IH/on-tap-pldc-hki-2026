@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ôn tập Pháp luật đại cương HKI 2026 — 368 câu trắc nghiệm</title>
   <meta name="description" content="Web ôn tập trắc nghiệm Pháp luật đại cương HKI 2026 gồm 368 câu hỏi chia 9 chương, có đáp án, gợi ý giải thích, thi thử tính giờ và mã đề chia sẻ cho bạn bè." />
+  <meta name="theme-color" content="#1a4f5e" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:title" content="Ôn tập Pháp luật đại cương HKI 2026 — 368 câu trắc nghiệm" />
+  <meta property="og:description" content="Thi thử tính giờ, giải thích chi tiết, tìm kiếm không dấu trên 368 câu hỏi 9 chương và mã đề thi chung cùng bạn bè." />
+  <meta property="og:url" content="https://htrr-ih.github.io/on-tap-pldc-hki-2026/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Ôn tập Pháp luật đại cương HKI 2026" />
+  <meta name="twitter:description" content="368 câu trắc nghiệm có đáp án, 61 gợi ý, thi thử tính giờ và link đề thi chung bạn bè." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a4f5e'/%3E%3Ctext x='32' y='40' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='%23ffffff' text-anchor='middle'%3EPL%C4%90C%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -55,6 +64,14 @@
           <button type="button" class="btn btn-primary btn-sm" id="resumeBtn">Làm tiếp</button>
           <button type="button" class="btn btn-secondary btn-sm" id="discardSessionBtn">Hủy</button>
         </div>
+      </div>
+
+      <div class="stats-strip" id="homeStatsStrip">
+        <div class="stat-item"><strong id="statMastered">0/368</strong><span>Đã làm đúng</span></div>
+        <div class="stat-item"><strong id="statWrong">0</strong><span>Câu hay sai</span></div>
+        <div class="stat-item"><strong id="statBookmarked">0</strong><span>Đã lưu (★)</span></div>
+        <div class="stat-item"><strong id="statAttempts">0</strong><span>Lượt làm bài</span></div>
+        <button type="button" class="link-btn" id="openResetModalBtn" style="margin-left:auto; font-size:12.5px; color:var(--text-muted);">Đặt lại tiến độ</button>
       </div>
 
       <div class="section-label">
@@ -352,6 +369,42 @@
       <div class="code-input-row">
         <input id="shareSampleCode" type="text" class="text-input mono" readonly />
         <button type="button" class="btn btn-secondary btn-sm" id="copyShareCodeBtn">Copy mã</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHALLENGE WELCOME LOBBY MODAL -->
+  <div class="modal-backdrop" id="challengeLobbyModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lobbyTitle">
+      <div class="modal-header">
+        <h3 id="lobbyTitle">Bạn được mời làm chung đề!</h3>
+        <button type="button" class="icon-btn" id="lobbyCancelBtn" aria-label="Đóng">✕</button>
+      </div>
+      <div id="lobbySummary" class="lobby-summary"></div>
+      <div class="config-group" style="margin-top:14px;">
+        <label class="config-label" for="lobbyNameInput">Nhập tên của bạn để lưu điểm:</label>
+        <input id="lobbyNameInput" type="text" class="text-input" style="width:100%;" placeholder="VD: Minh Anh, Tuấn..." maxlength="40" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-secondary" id="lobbyHomeBtn">Về trang chủ</button>
+        <button type="button" class="btn btn-primary" id="lobbyStartBtn">Bắt đầu làm bài ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET PROGRESS CONFIRM MODAL -->
+  <div class="modal-backdrop" id="resetProgressModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+      <div class="modal-header">
+        <h3 id="resetModalTitle">Đặt lại tiến độ ôn tập?</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Đóng">✕</button>
+      </div>
+      <p style="margin:0 0 18px; color:var(--text-muted); font-size:14px;">
+        Hành động này sẽ xóa danh sách câu đã làm đúng, câu hay sai và câu đã lưu (★) trên trình duyệt này. Bảng điểm lịch sử sẽ được giữ nguyên.
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-secondary" data-close-modal>Hủy</button>
+        <button type="button" class="btn btn-danger" id="confirmResetProgressBtn">Đặt lại</button>
       </div>
     </div>
   </div>

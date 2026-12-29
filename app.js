@@ -95,19 +95,20 @@
   }
 
   // ---- Challenge Code Encode / Decode ----
-  // Format: PLDC-<chapters>-<count>-<tag>-<flags>-<seed>
-  // Example: PLDC-289-40-A-SO-K7M2   (flags: S=shuffleQ, O=shuffleOpt, M=exam)
+  // Format: PLDC-<chapters>-<count>-<tag>-<flags>-<seed>[-<min>M]
+  // Example: PLDC-289-40-A-SOE-K7M2-45M  (flags: S=shuffleQ, O=shuffleOpt, E=exam)
   function buildChallengeCode(cfg) {
     const chPart = cfg.chapters.length === 9 ? 'ALL' : cfg.chapters.slice().sort((a, b) => a - b).join('');
     const tagPart = cfg.tagFilter === 'standard' ? 'T' : cfg.tagFilter === 'extra' ? 'B' : 'A';
     const flags = (cfg.shuffleQ ? 'S' : '') + (cfg.shuffleOpts ? 'O' : '') + (cfg.mode === 'exam' ? 'E' : '');
     const countPart = cfg.count === 0 ? '0' : String(cfg.count);
-    return `PLDC-${chPart}-${countPart}-${tagPart}-${flags || 'N'}-${cfg.seed}`;
+    const timeSuffix = cfg.timeLimitMin > 0 ? `-${cfg.timeLimitMin}M` : '';
+    return `PLDC-${chPart}-${countPart}-${tagPart}-${flags || 'N'}-${cfg.seed}${timeSuffix}`;
   }
 
   function parseChallengeCode(raw) {
     const cleaned = (raw || '').trim().toUpperCase().replace(/\s+/g, '');
-    const m = cleaned.match(/^PLDC-(ALL|[1-9]+)-(\d+)-([TBA])-([SOEN]+)-([A-Z0-9]{2,10})$/);
+    const m = cleaned.match(/^PLDC-(ALL|[1-9]+)-(\d+)-([TBA])-([SOEN]+)-([A-Z0-9]{2,10})(?:-(\d{1,3})M)?$/);
     if (!m) return null;
     const chPart = m[1];
     const chapters = chPart === 'ALL'
@@ -118,6 +119,7 @@
     const flags = m[4];
     const seed = m[5];
     const mode = flags.includes('E') ? 'exam' : 'practice';
+    const explicitMin = m[6] ? parseInt(m[6], 10) : null;
     return {
       chapters,
       count,
@@ -125,9 +127,23 @@
       shuffleQ: flags.includes('S'),
       shuffleOpts: flags.includes('O'),
       mode,
-      timeLimitMin: mode === 'exam' && count === 40 ? 45 : mode === 'exam' && count >= 20 ? Math.min(60, Math.round(count * 1.1)) : 0,
+      timeLimitMin: explicitMin !== null ? explicitMin : (mode === 'exam' && count === 40 ? 45 : mode === 'exam' && count >= 20 ? Math.min(60, Math.round(count * 1.1)) : 0),
       seed,
     };
+  }
+
+  // ---- Smart Option Shuffler (preserves "Cả 3 đáp án trên" / letter refs) ----
+  const ALL_ABOVE_RE = /(cả\s+(2|3|hai|ba)\s+(đáp án|bộ phận|ý|phương án|nội dung|trường hợp|quyền|điều kiện|câu|hành vi|biện pháp|chức năng|đặc điểm|nguyên tắc|hình thức|loại|yếu tố|chủ thể|cơ quan|yêu cầu)|tất cả\s+(các\s+|ba\s+|3\s+|hai\s+|2\s+)?(đáp án|phương án|ý|nội dung|trường hợp|điều kiện|câu|điều trên|những|yêu cầu)|đều đúng|đều sai|đáp án trên|phương án trên|nêu trên|ở trên|kể trên|không có\s+(đáp án|bộ phận|ý|phương án)\s+nào)/i;
+  const LETTER_REF_RE = /(\b(đáp án|phương án|ý)\s+[abcd]\b|\bcả\s+[abc]\s*(,|và)\s*[bcd]\b|\b[ab]\s+và\s+[bc]\b)/i;
+
+  function smartShuffleOptOrder(options, rng) {
+    if (options.some((o) => LETTER_REF_RE.test(o))) {
+      return [0, 1, 2, 3];
+    }
+    if (ALL_ABOVE_RE.test(options[3] || '')) {
+      return [...seededShuffle([0, 1, 2], rng), 3];
+    }
+    return seededShuffle([0, 1, 2, 3], rng);
   }
 
   // ---- Persistent State ----
@@ -307,7 +323,7 @@
     }
 
     const items = selected.map((q) => {
-      const order = opts.shuffleOpts ? seededShuffle([0, 1, 2, 3], rng) : [0, 1, 2, 3];
+      const order = opts.shuffleOpts ? smartShuffleOptOrder(q.options, rng) : [0, 1, 2, 3];
       return {
         id: q.id,
         optOrder: order, // maps displayIdx -> originalIdx
@@ -538,6 +554,16 @@
       wrongBadge.style.display = wrongCount > 0 ? 'inline-flex' : 'none';
     }
     if (wrongBtn) wrongBtn.disabled = wrongCount === 0;
+
+    // Home stats strip
+    const statM = $('#statMastered');
+    if (statM) statM.textContent = `${state.masteredIds.length}/${QUESTIONS.length}`;
+    const statW = $('#statWrong');
+    if (statW) statW.textContent = String(wrongCount);
+    const statB = $('#statBookmarked');
+    if (statB) statB.textContent = String(state.bookmarkedIds.length);
+    const statA = $('#statAttempts');
+    if (statA) statA.textContent = String(state.history.length);
 
     // Chapters list
     const chList = $('#chapterList');
@@ -990,19 +1016,24 @@ ${token}`;
         </div>
         <div class="result-actions">
           ${retryWrongBtn}
-          <button type="button" class="btn btn-secondary" id="copyResultBtn">Sao chép kết quả gửi bạn bè</button>
-          ${record.code && record.code !== 'TỰ DO' ? `<button type="button" class="btn btn-secondary" id="copyCodeBtn">Copy mã đề</button>` : ''}
-          <button type="button" class="btn btn-secondary" id="backHomeBtn">Về trang chủ</button>
+          <button type="button" class="btn btn-secondary" id="copyResultBtn">Copy kết quả gửi bạn</button>
+          ${record.code && record.code !== 'TỰ DO' ? `<button type="button" class="btn btn-secondary" id="copyChallengeLinkBtn">Copy link đề này</button>` : ''}
+          <button type="button" class="btn btn-secondary" id="newMockBtn">Thi đề mới</button>
+          <button type="button" class="btn btn-secondary" id="backHomeBtn">Trang chủ</button>
         </div>
       </div>`;
 
     $('#copyResultBtn').addEventListener('click', () => {
       copyText(buildShareResultText(record), 'Đã copy kết quả! Gửi vào Zalo/Messenger cho bạn bè nhé.');
     });
-    const ccBtn = $('#copyCodeBtn');
-    if (ccBtn) {
-      ccBtn.addEventListener('click', () => copyText(record.code, `Đã copy mã đề ${record.code}`));
+    const clBtn = $('#copyChallengeLinkBtn');
+    if (clBtn) {
+      const base = window.location.protocol.startsWith('http')
+        ? `${window.location.origin}${window.location.pathname}`
+        : 'https://htrr-ih.github.io/on-tap-pldc-hki-2026/';
+      clBtn.addEventListener('click', () => copyText(`${base}?code=${record.code}`, 'Đã copy link đề này để bạn bè làm chung!'));
     }
+    $('#newMockBtn').addEventListener('click', () => startPreset('mock40'));
     $('#backHomeBtn').addEventListener('click', () => setView('home'));
     const rwBtn = $('#retryWrongBtn');
     if (rwBtn) {
@@ -1458,6 +1489,85 @@ ${token}`;
         if (b) b.click();
       }
     });
+
+    // Reset progress modal
+    const resetOpenBtn = $('#openResetModalBtn');
+    if (resetOpenBtn) {
+      resetOpenBtn.addEventListener('click', () => openModal('resetProgressModal'));
+    }
+    const resetConfirmBtn = $('#confirmResetProgressBtn');
+    if (resetConfirmBtn) {
+      resetConfirmBtn.addEventListener('click', () => {
+        state.masteredIds = [];
+        state.wrongIds = [];
+        state.bookmarkedIds = [];
+        saveState();
+        closeAllModals();
+        renderHome();
+        showToast('Đã đặt lại tiến độ ôn tập.');
+      });
+    }
+  }
+
+  function clearCodeFromUrl() {
+    try {
+      if (window.location.search && window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch {}
+  }
+
+  function openChallengeLobby(rawCode) {
+    const parsed = parseChallengeCode(rawCode);
+    if (!parsed) return false;
+    const pool = getMatchingQuestions(parsed);
+    if (!pool.length) return false;
+    const code = buildChallengeCode(parsed);
+    const total = parsed.count === 0 ? pool.length : Math.min(parsed.count, pool.length);
+    const chLabel = parsed.chapters.length === 9
+      ? 'Tất cả 9 chương'
+      : `Chương ${parsed.chapters.slice().sort((a, b) => a - b).join(', ')}`;
+    const modeLabel = parsed.mode === 'exam' ? 'Thi thử (chấm khi nộp)' : 'Luyện tập (xem đáp án ngay)';
+    const timeLabel = parsed.timeLimitMin > 0 ? `${parsed.timeLimitMin} phút` : 'Không giới hạn';
+    const tagLabel = parsed.tagFilter === 'standard' ? 'Chỉ Tiêu chuẩn' : parsed.tagFilter === 'extra' ? 'Chỉ Bổ sung' : 'Tất cả loại câu';
+
+    $('#lobbySummary').innerHTML = `
+      <div>Mã đề: <strong class="mono">${escapeHtml(code)}</strong></div>
+      <div class="lobby-meta-grid">
+        <div><span>Số lượng</span><strong>${total} câu (${escapeHtml(tagLabel)})</strong></div>
+        <div><span>Chế độ</span><strong>${escapeHtml(modeLabel)}</strong></div>
+        <div><span>Phạm vi</span><strong>${escapeHtml(chLabel)}</strong></div>
+        <div><span>Thời gian</span><strong>${escapeHtml(timeLabel)}</strong></div>
+      </div>`;
+
+    const nameEl = $('#lobbyNameInput');
+    nameEl.value = state.studentName;
+
+    const startChallenge = () => {
+      state.studentName = nameEl.value.trim();
+      saveState();
+      closeAllModals();
+      clearCodeFromUrl();
+      startFromChallengeCode(code);
+    };
+
+    const dismissLobby = () => {
+      closeAllModals();
+      clearCodeFromUrl();
+      renderHome();
+    };
+
+    $('#lobbyStartBtn').onclick = startChallenge;
+    $('#lobbyCancelBtn').onclick = dismissLobby;
+    $('#lobbyHomeBtn').onclick = dismissLobby;
+    nameEl.onkeydown = (e) => {
+      if (e.key === 'Enter') startChallenge();
+    };
+
+    renderHome();
+    openModal('challengeLobbyModal');
+    setTimeout(() => nameEl.focus(), 60);
+    return true;
   }
 
   // ---- Init ----
@@ -1465,12 +1575,11 @@ ${token}`;
     initTheme();
     bindEvents();
 
-    // Auto-load challenge code from URL query (?code=PLDC-...)
+    // Load challenge code from URL query (?code=PLDC-...) via friendly lobby
     try {
       const params = new URLSearchParams(window.location.search);
       const code = params.get('code');
-      if (code && parseChallengeCode(code)) {
-        startFromChallengeCode(code);
+      if (code && openChallengeLobby(code)) {
         return;
       }
     } catch {}
