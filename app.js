@@ -77,6 +77,13 @@
       .replace(/'/g, '&#39;');
   }
 
+  // Always provide feedback after a wrong answer. Existing curated hints take priority;
+  // otherwise be transparent that the bank has not yet got a detailed explanation.
+  function getExplanation(q) {
+    if (q.hint) return q.hint;
+    return `Đáp án đúng là ${LETTERS[q.answer]}: ${q.options[q.answer]}. Câu này hiện chưa có lời giải chi tiết trong ngân hàng câu hỏi; hãy đối chiếu phương án đúng với khái niệm hoặc điều kiện được hỏi.`;
+  }
+
   function formatTime(sec) {
     const s = Math.max(0, Math.floor(sec));
     const m = Math.floor(s / 60);
@@ -683,7 +690,8 @@
         </button>`;
     }).join('');
 
-    const hintVisible = q.hint && (showFeedback || session.hintShown[q.id]);
+    const hintVisible = q.hint && isPractice && !showFeedback && session.hintShown[q.id];
+    const explanationVisible = showFeedback && chosenDisp !== correctDispIdx;
     const canToggleHint = q.hint && isPractice && !showFeedback;
 
     let feedbackHtml = '';
@@ -717,6 +725,7 @@
       <div class="options-list">${optsHtml}</div>
       ${feedbackHtml}
       ${hintVisible ? `<div class="hint-box"><strong>Gợi ý:</strong> ${escapeHtml(q.hint)}</div>` : ''}
+      ${explanationVisible ? `<div class="hint-box" role="status"><strong>Giải thích:</strong> ${escapeHtml(getExplanation(q))}</div>` : ''}
       <div style="margin-top:12px; font-size:12px; color:var(--text-soft);">
         ${escapeHtml(ch.title)}
       </div>`;
@@ -1115,7 +1124,7 @@ ${token}`;
               </div>
               <div class="review-q">${escapeHtml(q.q)}</div>
               <div class="review-opts">${opts}</div>
-              ${q.hint ? `<div class="hint-box" style="margin-top:10px;"><strong>Gợi ý:</strong> ${escapeHtml(q.hint)}</div>` : ''}
+              ${!isCorrect ? `<div class="hint-box" style="margin-top:10px;" role="status"><strong>Giải thích:</strong> ${escapeHtml(getExplanation(q))}</div>` : ''}
             </div>`;
         }).join('');
   }
@@ -1169,7 +1178,7 @@ ${token}`;
               </div>
               <div class="review-q">${escapeHtml(q.q)}</div>
               <div class="review-opts">${opts}</div>
-              ${showAns && q.hint ? `<div class="hint-box" style="margin-top:10px;"><strong>Gợi ý:</strong> ${escapeHtml(q.hint)}</div>` : ''}
+              ${showAns && (q.hint || wrongSet.has(q.id)) ? `<div class="hint-box" style="margin-top:10px;"><strong>Giải thích:</strong> ${escapeHtml(getExplanation(q))}</div>` : ''}
               ${revealBtn}
             </div>`;
         }).join('');
