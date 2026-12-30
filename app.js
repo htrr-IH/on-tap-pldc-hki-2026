@@ -700,8 +700,9 @@
       feedbackHtml = `
         <div class="feedback-line ${isRight ? 'ok' : 'bad'}">
           <span>${isRight ? '✓ Chính xác!' : `✕ Chưa đúng — Đáp án đúng là ${LETTERS[correctDispIdx]}`}</span>
-          ${q.hint ? '<span class="badge badge-success">Có gợi ý giải thích</span>' : ''}
-        </div>`;
+          ${!isRight ? '<span class="badge badge-success">Có giải thích bên dưới</span>' : ''}
+        </div>
+        ${!isRight ? `<div class="hint-box" role="status"><strong>Giải thích:</strong> ${escapeHtml(getExplanation(q))}</div>` : ''}`;
     }
 
     card.innerHTML = `
@@ -725,7 +726,7 @@
       <div class="options-list">${optsHtml}</div>
       ${feedbackHtml}
       ${hintVisible ? `<div class="hint-box"><strong>Gợi ý:</strong> ${escapeHtml(q.hint)}</div>` : ''}
-      ${explanationVisible ? `<div class="hint-box" role="status"><strong>Giải thích:</strong> ${escapeHtml(getExplanation(q))}</div>` : ''}
+
       <div style="margin-top:12px; font-size:12px; color:var(--text-soft);">
         ${escapeHtml(ch.title)}
       </div>`;
