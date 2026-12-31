@@ -1179,7 +1179,7 @@ ${token}`;
               </div>
               <div class="review-q">${escapeHtml(q.q)}</div>
               <div class="review-opts">${opts}</div>
-              ${showAns && (q.hint || wrongSet.has(q.id)) ? `<div class="hint-box" style="margin-top:10px;"><strong>Giải thích:</strong> ${escapeHtml(getExplanation(q))}</div>` : ''}
+              ${showAns ? `<div class="hint-box" style="margin-top:10px;"><strong>Giải thích:</strong> ${escapeHtml(getExplanation(q))}</div>` : ''}
               ${revealBtn}
             </div>`;
         }).join('');
